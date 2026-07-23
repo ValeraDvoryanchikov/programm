@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Срочное уведомление!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffe6e6, #ffb3ba);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 300 / 190;
+            transition: transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #f08080;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-radius: 0 0 12px 12px;
+            z-index: 2;
+        }
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 105px 150px 0 150px;
+            border-color: #cd5c5c transparent transparent transparent;
+            transform-origin: top;
+            transition: transform 0.4s ease 0.2s;
+            z-index: 4;
+        }
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 150px 95px 150px;
+            border-color: transparent transparent #e9967a transparent;
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+        }
+        @media(max-width: 330px) {
+            .envelope::before { border-width: 95px 135px 0 135px; }
+            .envelope::after { border-width: 0 135px 85px 135px; }
+        }
+        /* Письмо */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 5%;
+            width: 90%;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .letter h1 {
+            font-size: 1.1rem;
+            color: #d63031;
+            margin-bottom: 12px;
+        }
+        .letter p {
+            font-size: 0.95rem;
+            color: #2d3436;
+            line-height: 1.5;
+            min-height: 80px; /* Резервируем место под текст */
+        }
+        /* Анимация открытия */
+        .envelope-wrapper.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        .envelope-wrapper.open .letter {
+            transform: translateY(-85%); /* Чуть выше, чтобы влезло больше текста */
+            z-index: 5;
+        }
+        /* Стили для летающих элементов */
+        .heart {
+            position: absolute;
+            color: #ff7675;
+            font-weight: bold;
+            pointer-events: none;
+            animation: fly 2.5s ease-out forwards;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        @keyframes fly {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-80vh) scale(1.3) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelopeWrapper">
+        <div class="envelope"></div>
+        <div class="letter">
+            <h1>⚠️ ВНИМАНИЕ, ПОЛИНА!</h1>
+            <!-- Текст пустой, он напечатается скриптом -->
+            <p id="funnyText"></p>
+        </div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('envelopeWrapper');
+        const textElement = document.getElementById('funnyText');
+        let opened = false;
+
+        // Сюда можно вписать любой свой текст. Знак \n — это перенос строки.
+        const message = "Официально заявляю: ты нарушила закон притяжения и намертво привязала к себе мои мысли! \n\nШтраф — одно внеочередное свидание и тонна обнимашек. Отказаться нельзя! 😉";
+
+        wrapper.addEventListener('click', () => {
+            if (!opened) {
+                wrapper.classList.add('open');
+                opened = true;
+                
+                // Запуск фонтана сердечек
+                setInterval(createHeart, 250);
+                
+                // Запуск эффекта печатной машинки с небольшой задержкой после открытия
+                setTimeout(typeWriter, 600);
+            }
+        });
+
+        // Функция эффекта печатной машинки
+        let index = 0;
+        function typeWriter() {
+            if (index < message.length) {
+                // Если попадается \n, заменяем его на тег переноса строки <br>
+                if (message.substring(index, index + 2) === "\n\n") {
+                    textElement.innerHTML += "<br><br>";
+                    index += 2;
+                } else {
+                    textElement.innerHTML += message.charAt(index);
+                    index++;
+                }
+                setTimeout(typeWriter, 40); // Скорость печати (меньше — быстрее)
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const items = ['❤️', 'Полина', '❤️', 'Осокина', '💖', '🔥', '✨'];
+            heart.innerText = items[Math.floor(Math.random() * items.length)];
+            
+            const rect = wrapper.getBoundingClientRect();
+            const randomX = (Math.random() * rect.width) - (rect.width / 2); 
+            
+            heart.style.left = (rect.left + rect.width / 2 + randomX) + 'px';
+            heart.style.top = (rect.top + 20) + 'px';
+            heart.style.fontSize = (Math.random() * 0.4 + 0.8) + 'rem';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => { heart.remove(); }, 2500);
+        }
+    </script>
+</body>
+</html>
